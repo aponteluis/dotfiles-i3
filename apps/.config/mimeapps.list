@@ -1,0 +1,20 @@
+[Default Applications]
+x-scheme-handler/http=librewolf.desktop
+x-scheme-handler/https=librewolf.desktop
+text/html=librewolf.desktop
+application/pdf=org.pwmt.zathura.desktop
+inode/directory=pcmanfm.desktop
+text/plain=geany.desktop
+image/png=nsxiv.desktop
+image/jpeg=nsxiv.desktop
+image/webp=nsxiv.desktop
+image/gif=nsxiv.desktop
+video/mp4=mpv.desktop
+video/x-matroska=mpv.desktop
+video/webm=mpv.desktop
+audio/mpeg=mpv.desktop
+audio/flac=mpv.desktop
+audio/ogg=mpv.desktop
+
+[Added Associations]
+image/x-xcursor=gimp.desktop;

@@ -1,0 +1,44 @@
+XTerm*termName: xterm-256color
+XTerm*locale: true
+XTerm*utf8: 1
+XTerm*faceName: JetBrainsMono Nerd Font
+XTerm*faceNameDoublesize: Noto Sans CJK JP
+XTerm*faceSize: 8
+XTerm*scrollBar: false
+XTerm*saveLines: 2000
+XTerm*internalBorder: 8
+XTerm*selectToClipboard: true
+
+! Minimalist #111111 palette with #a3c8e8 accent
+XTerm*background: #111111
+XTerm*foreground: #cccccc
+XTerm*cursorColor: #a3c8e8
+
+! Black / Gray
+XTerm*color0:  #1a1a1a
+XTerm*color8:  #555555
+! Red
+XTerm*color1:  #cc6666
+XTerm*color9:  #d97777
+! Green
+XTerm*color2:  #8fbc8f
+XTerm*color10: #a3cca3
+! Yellow / Amber
+XTerm*color3:  #d0a85c
+XTerm*color11: #deb973
+! Blue
+XTerm*color4:  #7aa2c4
+XTerm*color12: #8fb4d4
+! Magenta
+XTerm*color5:  #b48ead
+XTerm*color13: #c4a1be
+! Cyan
+XTerm*color6:  #88c0d0
+XTerm*color14: #9dcedb
+! White
+XTerm*color7:  #cccccc
+XTerm*color15: #ffffff
+
+! Unified compact X11 cursor
+Xcursor.theme: minimal-16
+Xcursor.size: 16
