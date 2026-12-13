@@ -20,6 +20,7 @@ polybar-msg cmd quit >/dev/null 2>&1 || true
 pkill -x polybar 2>/dev/null || true
 pkill -f "polybar/scripts/.*--watch" 2>/dev/null || true
 while pgrep -u "$UID" -x polybar >/dev/null; do
+pkill -f "polybar/scripts/" 2>/dev/null || true
   sleep 0.05
 done
 
