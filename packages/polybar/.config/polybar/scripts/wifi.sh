@@ -27,7 +27,7 @@ done
 
 print_status() {
   if [[ "$(cat "/sys/class/net/$IFACE/operstate" 2>/dev/null)" == "up" ]]; then
-    echo "%{F#8fbc8f}󰖩%{F-}"
+    echo "%{F#a3c8e8}󰖩%{F-}"
   elif iwctl device "$IFACE" show 2>/dev/null | grep -q "Powered.*on"; then
     echo "%{F#cccccc}󰖩%{F-}"
   else
