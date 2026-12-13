@@ -1,8 +1,13 @@
 #!/usr/bin/env bash
 
+SELF_MATCH="polybar/scripts/wifi.sh --watch"
 wdir=(/sys/class/net/*/wireless)
 [[ -e "${wdir[0]}" ]] || exit 0
 IFACE=$(basename "$(dirname "${wdir[0]}")")
+
+notify_watcher() {
+  pkill -USR1 -f "$SELF_MATCH" 2>/dev/null || true
+}
 
 if [[ "${1:-}" == "--toggle" ]]; then
   if iwctl device "$IFACE" show 2>/dev/null | grep -q "Powered.*on"; then
@@ -11,27 +16,29 @@ if [[ "${1:-}" == "--toggle" ]]; then
     rfkill unblock wifi >/dev/null 2>&1
     iwctl device "$IFACE" set-property Powered on >/dev/null 2>&1
   fi
-  sleep 0.3
-  pkill -USR1 -f "polybar/scripts/wifi.sh --watch" 2>/dev/null || true
+  sleep 0.25
+  notify_watcher
   exit 0
 fi
 
-# Kill duplicate watcher instances on Polybar reload
-for pid in $(pgrep -f "polybar/scripts/wifi.sh --watch"); do
-  [[ "$pid" != "$$" ]] && kill "$pid" 2>/dev/null
+for pid in $(pgrep -f "$SELF_MATCH"); do
+  [[ "$pid" != "$$" ]] && kill "$pid" 2>/dev/null || true
 done
 
 print_status() {
-  if ! systemctl is-active --quiet iwd || ! iwctl device "$IFACE" show 2>/dev/null | grep -q "Powered.*on"; then
-    echo "%{F#555555}󰖪%{F-}"
-  elif iwctl station "$IFACE" show 2>/dev/null | grep -q "State.*connected"; then
-    echo "%{F#a3c8e8}󰖩%{F-}"
-  else
+  if [[ "$(cat "/sys/class/net/$IFACE/operstate" 2>/dev/null)" == "up" ]]; then
+    echo "%{F#8fbc8f}󰖩%{F-}"
+  elif iwctl device "$IFACE" show 2>/dev/null | grep -q "Powered.*on"; then
     echo "%{F#cccccc}󰖩%{F-}"
+  else
+    echo "%{F#555555}󰖪%{F-}"
   fi
 }
 
+sleep_pid=""
+trap '[[ -n "$sleep_pid" ]] && kill "$sleep_pid" 2>/dev/null; exit 0' TERM INT
 trap ':' USR1
+
 while true; do
   print_status
   sleep 5 &

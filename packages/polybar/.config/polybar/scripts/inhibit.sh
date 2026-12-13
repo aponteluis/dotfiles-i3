@@ -1,70 +1,55 @@
 #!/usr/bin/env bash
 
-MANUAL_FILE="/tmp/caffeine-manual"
+STATE_FILE="/tmp/inhibit-mode"
+SELF_MATCH="polybar/scripts/inhibit.sh --watch"
+
+notify_watcher() {
+  pkill -USR1 -f "$SELF_MATCH" 2>/dev/null || true
+}
 
 if [[ "${1:-}" == "--toggle" ]]; then
-  if [[ -f "$MANUAL_FILE" ]]; then
-    rm -f "$MANUAL_FILE"
+  if [[ -f "$STATE_FILE" ]]; then
+    rm -f "$STATE_FILE"
   else
-    touch "$MANUAL_FILE"
+    touch "$STATE_FILE"
   fi
-  pkill -USR1 -f "polybar/scripts/inhibit.sh --watch" 2>/dev/null || true
+  notify_watcher
   exit 0
 fi
 
-for pid in $(pgrep -f "polybar/scripts/inhibit.sh --watch"); do
-  [[ "$pid" != "$$" ]] && kill "$pid" 2>/dev/null
+for pid in $(pgrep -f "$SELF_MATCH"); do
+  [[ "$pid" != "$$" ]] && kill "$pid" 2>/dev/null || true
 done
 
-should_inhibit() {
-  [[ -f "$MANUAL_FILE" ]] && return 0
-
-  if command -v playerctl >/dev/null 2>&1; then
-    playerctl -a status 2>/dev/null | grep -q "^Playing$" && return 0
-  fi
-
-  if command -v pactl >/dev/null 2>&1; then
-    pactl list sink-inputs 2>/dev/null | grep -q "Corked: no" && return 0
-  fi
-
-  python3 - << 'PY' 2>/dev/null && return 0
-import json, subprocess, sys
-
-tree = json.loads(subprocess.check_output(["i3-msg", "-t", "get_tree"]))
-
-def has_fullscreen_window(node):
-    if node.get("window") is not None and node.get("fullscreen_mode") in (1, 2):
-        return True
-    return any(
-        has_fullscreen_window(c)
-        for c in node.get("nodes", []) + node.get("floating_nodes", [])
-    )
-
-sys.exit(0 if has_fullscreen_window(tree) else 1)
-PY
-
+is_busy() {
+  [[ -f "$STATE_FILE" ]] && return 0
+  i3-msg -t get_tree 2>/dev/null | grep -q '"fullscreen_mode":[12]' && return 0
+  playerctl status 2>/dev/null | grep -q "^Playing$" && return 0
   return 1
 }
 
-state=""
+last_state=""
+sleep_pid=""
+trap '[[ -n "$sleep_pid" ]] && kill "$sleep_pid" 2>/dev/null; exit 0' TERM INT
 trap ':' USR1
 
 while true; do
-  if should_inhibit; then
-    want="inhibited"
-  else
-    want="active"
-  fi
-
-  if [[ "$want" != "$state" ]]; then
-    state="$want"
-    if [[ "$state" == "inhibited" ]]; then
-      xset s off -dpms 2>/dev/null || true
-      echo " %{F#a3c8e8}󰅶%{F-} "
-    else
-      xset s 300 5 +dpms dpms 600 900 1200 2>/dev/null || true
-      echo ""
+  if is_busy; then
+    if [[ "$last_state" != "on" ]]; then
+      xset s off -dpms >/dev/null 2>&1 || true
+      last_state="on"
     fi
+    if [[ -f "$STATE_FILE" ]]; then
+      echo " %{F#d0a85c}󰅶%{F-} "
+    else
+      echo " %{F#a3c8e8}󰅶%{F-} "
+    fi
+  else
+    if [[ "$last_state" != "off" ]]; then
+      xset s 300 5 +dpms >/dev/null 2>&1 || true
+      last_state="off"
+    fi
+    echo ""
   fi
 
   sleep 15 &

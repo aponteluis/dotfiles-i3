@@ -28,3 +28,7 @@ export FZF_DEFAULT_OPTS='--color=bg+:#222222,bg:#111111,spinner:#a3c8e8,hl:#a3c8
 
 [[ -f /usr/share/fzf/key-bindings.bash ]] && source /usr/share/fzf/key-bindings.bash
 [[ -f /usr/share/fzf/completion.bash ]] && source /usr/share/fzf/completion.bash
+
+# System control shortcuts
+alias dots='cd ~/.dotfiles'
+alias reload='sys reload'

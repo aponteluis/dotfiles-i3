@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 
 STATE_FILE="/tmp/night-mode"
+SELF_MATCH="polybar/scripts/redshift.sh --watch"
 
 notify_watcher() {
-  pkill -USR1 -f "polybar/scripts/redshift.sh --watch" 2>/dev/null || true
+  pkill -USR1 -f "$SELF_MATCH" 2>/dev/null || true
 }
 
 set_day() {
@@ -20,37 +21,25 @@ set_night() {
 
 case "${1:-}" in
   --toggle)
-    if [[ -f "$STATE_FILE" ]]; then
-      set_day
-    else
-      set_night
-    fi
+    [[ -f "$STATE_FILE" ]] && set_day || set_night
     exit 0
     ;;
-  --day)
-    set_day
-    exit 0
-    ;;
-  --night)
-    set_night
-    exit 0
-    ;;
+  --day)   set_day; exit 0 ;;
+  --night) set_night; exit 0 ;;
 esac
 
-# Kill duplicate watcher instances on Polybar reload
-for pid in $(pgrep -f "polybar/scripts/redshift.sh --watch"); do
-  [[ "$pid" != "$$" ]] && kill "$pid" 2>/dev/null
+for pid in $(pgrep -f "$SELF_MATCH"); do
+  [[ "$pid" != "$$" ]] && kill "$pid" 2>/dev/null || true
 done
 
 print_status() {
-  if [[ -f "$STATE_FILE" ]]; then
-    echo "%{F#d0a85c}󰖔%{F-}"
-  else
-    echo "%{F#555555}󰖨%{F-}"
-  fi
+  [[ -f "$STATE_FILE" ]] && echo "%{F#d0a85c}󰖔%{F-}" || echo "%{F#555555}󰖨%{F-}"
 }
 
+sleep_pid=""
+trap '[[ -n "$sleep_pid" ]] && kill "$sleep_pid" 2>/dev/null; exit 0' TERM INT
 trap ':' USR1
+
 while true; do
   print_status
   sleep 60 &

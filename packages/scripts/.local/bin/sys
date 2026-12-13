@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+set -euo pipefail
+DOT_DIR="$HOME/.dotfiles"
+PKG_DIR="$DOT_DIR/packages"
+SYS_DIR="$DOT_DIR/system"
+
+case "${1:-help}" in
+  status)
+    free -h | awk 'NR<=3'; zramctl 2>/dev/null || true
+    systemctl --failed --no-pager --plain || true
+    find "$HOME" "$HOME/.config" "$HOME/.local/bin" "$HOME/.icons" -maxdepth 2 -xtype l 2>/dev/null || true
+    ;;
+  reload)
+    i3 -C && xrdb -merge "$HOME/.Xresources"
+    killall dunst 2>/dev/null || true; dunst &
+    i3-msg restart >/dev/null
+    ;;
+  stow)
+    mkdir -p "$HOME/.config" "$HOME/.local/bin" "$HOME/.icons"
+    pkgs=(); for d in "$PKG_DIR"/*; do [ -d "$d" ] && pkgs+=("$(basename "$d")"); done
+    stow -R -v -d "$PKG_DIR" -t "$HOME" "${pkgs[@]}"
+    ;;
+  pkg)
+    mkdir -p "$SYS_DIR"
+    pacman -Qnqe | sort > "$SYS_DIR/pkglist.txt"
+    pacman -Qmq | sort > "$SYS_DIR/aurlist.txt"
+    ;;
+  clean)
+    orphans=$(pacman -Qtdq 2>/dev/null || true)
+    [ -n "$orphans" ] && sudo pacman -Rns $orphans
+    command -v paccache >/dev/null 2>&1 && sudo paccache -r
+    rm -f "$HOME"/COPY* "$HOME"/system-all-in-one*.txt
+    ;;
+  dump)
+    OUT="$HOME/system-all-in-one.txt"
+    {
+      echo "=== SYSTEM & CONFIG DUMP ($(date '+%Y-%m-%d %H:%M')) ==="
+      uname -r; lscpu | grep -E "Model name|CPU\(s\):"
+      lspci -k | grep -A 3 -E "VGA|3D|Network|Audio"
+      free -h; zramctl 2>/dev/null || true
+      df -hT -x tmpfs -x devtmpfs -x efivarfs
+      echo -e "\n=== SERVICES ==="
+      systemctl list-units --type=service --state=running --no-pager --plain
+      systemctl list-unit-files --state=enabled --no-pager --plain
+      echo -e "\n=== PACKAGES ==="
+      pacman -Qnqe | sort
+      echo "--- AUR ---"; pacman -Qmq | sort
+      echo "--- FLATPAK ---"; flatpak list --app 2>/dev/null || true
+      flatpak override --user --show 2>/dev/null || true
+      echo -e "\n=== ENV, DCONF & /etc ==="
+      env | grep -iE 'gtk|qt|xdg|theme|desktop|session|cm_|fzf|path|xcursor' | sort
+      dconf dump / 2>/dev/null || true
+      for f in /etc/systemd/zram-generator.conf /etc/X11/xorg.conf.d/*.conf /etc/sudoers.d/power; do
+        [ -e "$f" ] && echo -e "\n===== $f =====" && { sudo cat "$f" 2>/dev/null || cat "$f" 2>/dev/null || true; }
+      done
+      echo -e "\n=== HOME & SCRIPTS ==="
+      for f in "$HOME/.xinitrc" "$HOME/.Xresources" "$HOME/.bashrc" "$HOME/.bash_profile" "$HOME/.icons/default/index.theme" "$HOME/.icons/minimal-16/index.theme"; do
+        [ -f "$f" ] && echo -e "\n===== $f =====" && cat "$f"
+      done
+      find -L "$HOME/.local/bin" -maxdepth 2 -type f -size -100k 2>/dev/null | sort | while IFS= read -r f; do
+        [ -s "$f" ] && grep -Iq . "$f" && echo -e "\n===== $f =====" && cat "$f"
+      done
+      echo -e "\n=== CONFIGS (~/.config & SOBER) ==="
+      find -L "$HOME/.config" -maxdepth 4 -type f \
+        -not -path "*/.thunderbird/*" -not -path "*/thunderbird/*" \
+        -not -path "*/REAPER/*" -not -path "*/librewolf/*" \
+        -not -path "*/pulse/*" -not -path "*/dconf/*" \
+        -not -path "*/libreoffice/*" -not -path "*/gimp/*" \
+        -not -path "*/krita/*" -not -path "*/inkscape/*" \
+        -not -path "*/obsidian/*" -not -path "*/audacity/*" \
+        -not -path "*/keepassxc/*" -size -100k 2>/dev/null | sort | while IFS= read -r f; do
+          [ -s "$f" ] && grep -Iq . "$f" && echo -e "\n===== $f =====" && cat "$f"
+      done
+      sc="$HOME/.var/app/org.vinegarhq.Sober/config/sober/config.json"
+      [ -f "$sc" ] && echo -e "\n===== $sc =====" && cat "$sc"
+    } > "$OUT"
+    echo "Saved: $OUT ($(du -h "$OUT" | cut -f1))"
+    ;;
+  *) echo "Usage: sys {status|reload|stow|pkg|clean|dump}" ;;
+esac

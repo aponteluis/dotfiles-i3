@@ -100,8 +100,7 @@ element-text {
 }
 
 mode-switcher {
-    border:       1px 0px 0px 0px;
-    border-color: @border-col;
+    border:       0px;
     padding:      2px 0px 0px 0px;
     spacing:      4px;
 }

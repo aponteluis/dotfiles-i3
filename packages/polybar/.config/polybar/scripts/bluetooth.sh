@@ -1,34 +1,16 @@
 #!/usr/bin/env bash
 
-has_bt_hw() {
-  compgen -G "/sys/class/bluetooth/hci*" >/dev/null 2>&1
-}
-
-power_on_bt() {
-  if [[ ! -d "/usr/lib/modules/$(uname -r)" ]]; then
-    notify-send -u critical "Bluetooth" "Reboot required to load new kernel modules"
-    return 1
-  fi
-
-  rfkill unblock bluetooth >/dev/null 2>&1
-  if ! systemctl is-active --quiet bluetooth; then
-    sudo -n systemctl start bluetooth >/dev/null 2>&1
-    sleep 0.5
-  fi
-
-  if ! has_bt_hw; then
-    sudo -n modprobe btusb >/dev/null 2>&1
-    sleep 0.5
-  fi
-
-  if ! bluetoothctl show 2>/dev/null | grep -q "Powered: yes"; then
-    bluetoothctl power on >/dev/null 2>&1
-    sleep 0.3
-  fi
-}
+SELF_MATCH="polybar/scripts/bluetooth.sh --watch"
+[[ -d /sys/class/bluetooth/hci0 ]] || exit 0
 
 notify_watcher() {
-  pkill -USR1 -f "polybar/scripts/bluetooth.sh --watch" 2>/dev/null || true
+  pkill -USR1 -f "$SELF_MATCH" 2>/dev/null || true
+}
+
+power_on() {
+  rfkill unblock bluetooth >/dev/null 2>&1
+  systemctl is-active --quiet bluetooth || sudo systemctl start bluetooth >/dev/null 2>&1 || true
+  bluetoothctl power on >/dev/null 2>&1
 }
 
 case "${1:-}" in
@@ -36,37 +18,41 @@ case "${1:-}" in
     if bluetoothctl show 2>/dev/null | grep -q "Powered: yes"; then
       bluetoothctl power off >/dev/null 2>&1
     else
-      power_on_bt
+      power_on
     fi
-    sleep 0.2
+    sleep 0.25
     notify_watcher
     exit 0
     ;;
   --tui)
-    power_on_bt
-    notify_watcher
-    xterm -T "tui-bt" -e bash -c 'bluetui || { echo ""; read -rp "bluetui exited with an error. Press Enter..."; }'
-    notify_watcher
-    exit 0
+    if ! bluetoothctl show 2>/dev/null | grep -q "Powered: yes"; then
+      power_on
+      notify_watcher
+    fi
+    exec xterm -T "tui-bt" -e bluetui
     ;;
 esac
 
-# Kill duplicate watcher instances on Polybar reload
-for pid in $(pgrep -f "polybar/scripts/bluetooth.sh --watch"); do
-  [[ "$pid" != "$$" ]] && kill "$pid" 2>/dev/null
+for pid in $(pgrep -f "$SELF_MATCH"); do
+  [[ "$pid" != "$$" ]] && kill "$pid" 2>/dev/null || true
 done
 
 print_status() {
-  if ! has_bt_hw || ! systemctl is-active --quiet bluetooth || ! bluetoothctl show 2>/dev/null | grep -q "Powered: yes"; then
+  local info
+  info=$(bluetoothctl show 2>/dev/null)
+  if [[ "$info" != *"Powered: yes"* ]]; then
     echo "%{F#555555}󰂲%{F-}"
   elif bluetoothctl devices Connected 2>/dev/null | grep -q "^Device"; then
-    echo "%{F#a3c8e8}󰂱%{F-}"
+    echo "%{F#8fbc8f}󰂱%{F-}"
   else
     echo "%{F#cccccc}󰂯%{F-}"
   fi
 }
 
+sleep_pid=""
+trap '[[ -n "$sleep_pid" ]] && kill "$sleep_pid" 2>/dev/null; exit 0' TERM INT
 trap ':' USR1
+
 while true; do
   print_status
   sleep 5 &

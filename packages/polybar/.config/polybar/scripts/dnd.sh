@@ -1,15 +1,16 @@
 #!/usr/bin/env bash
 
+SELF_MATCH="polybar/scripts/dnd.sh --watch"
+
 if [[ "${1:-}" == "--toggle" ]]; then
   dunstctl set-paused toggle 2>/dev/null
   sleep 0.05
-  pkill -USR1 -f "polybar/scripts/dnd.sh --watch" 2>/dev/null || true
+  pkill -USR1 -f "$SELF_MATCH" 2>/dev/null || true
   exit 0
 fi
 
-# Kill duplicate watcher instances on Polybar reload
-for pid in $(pgrep -f "polybar/scripts/dnd.sh --watch"); do
-  [[ "$pid" != "$$" ]] && kill "$pid" 2>/dev/null
+for pid in $(pgrep -f "$SELF_MATCH"); do
+  [[ "$pid" != "$$" ]] && kill "$pid" 2>/dev/null || true
 done
 
 print_status() {
@@ -20,10 +21,13 @@ print_status() {
   fi
 }
 
+sleep_pid=""
+trap '[[ -n "$sleep_pid" ]] && kill "$sleep_pid" 2>/dev/null; exit 0' TERM INT
 trap ':' USR1
+
 while true; do
   print_status
-  sleep 5 &
+  sleep 10 &
   sleep_pid=$!
   wait "$sleep_pid" 2>/dev/null || true
   kill "$sleep_pid" 2>/dev/null || true
