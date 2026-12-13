@@ -62,7 +62,7 @@ while true; do
       xset s off -dpms 2>/dev/null || true
       echo " %{F#a3c8e8}󰅶%{F-} "
     else
-      xset s 600 600 +dpms dpms 600 900 1200 2>/dev/null || true
+      xset s 300 5 +dpms dpms 600 900 1200 2>/dev/null || true
       echo ""
     fi
   fi

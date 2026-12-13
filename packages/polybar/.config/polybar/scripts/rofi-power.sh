@@ -12,13 +12,13 @@ chosen=$(printf "%s\n%s\n%s\n%s\n%s" \
 
 case "$chosen" in
   "$opt_lock")
-    i3lock -c 111111
+    i3lock -i ~/.cache/lockscreen.png -c 111111
     ;;
   "$opt_logout")
     i3-msg exit
     ;;
   "$opt_suspend")
-    i3lock -c 111111 && sudo -n systemctl suspend || notify-send "System" "Failed to suspend"
+    i3lock -i ~/.cache/lockscreen.png -c 111111 && sudo -n systemctl suspend || notify-send "System" "Failed to suspend"
     ;;
   "$opt_reboot")
     sudo -n systemctl reboot || notify-send "System" "Failed to reboot"

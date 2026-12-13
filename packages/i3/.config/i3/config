@@ -179,7 +179,7 @@ bindsym $mod+Shift+e exec --no-startup-id ~/.config/polybar/scripts/rofi-power.s
 
 # My own shortcuts
 bindsym $mod+c exec --no-startup-id env CM_LAUNCHER=rofi clipmenu -p "clip"
-bindsym $mod+x exec --no-startup-id i3lock -c 111111
+bindsym $mod+x exec --no-startup-id i3lock -i ~/.cache/lockscreen.png -c 111111
 bindsym $mod+n exec --no-startup-id xterm -T "tui-wifi" -e impala
 bindsym $mod+m exec --no-startup-id xterm -T "tui-audio" -e pulsemixer
 bindsym Print exec --no-startup-id scrot ~/Pictures/%Y-%m-%d_%H%M%S.png
@@ -241,3 +241,4 @@ assign [class="(?i)thunderbird|obsidian"] $ws8
 assign [class="(?i)steam|sober"] $ws9
 
 exec --no-startup-id unclutter -idle 2 -root
+exec_always --no-startup-id picom -b

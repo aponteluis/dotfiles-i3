@@ -9,7 +9,6 @@ xrdb -merge ~/.Xresources
 
 export CM_MAX_CLIPS=50
 
-xset s 600 600
 xset +dpms dpms 600 900 1200
 
 exec i3

@@ -6,7 +6,8 @@ XTerm*faceNameDoublesize: Noto Sans CJK JP
 XTerm*faceSize: 8
 XTerm*scrollBar: false
 XTerm*saveLines: 2000
-XTerm*internalBorder: 8
+XTerm*internalBorder: 12
+XTerm*scaleHeight: 1.10
 XTerm*selectToClipboard: true
 
 ! Minimalist #111111 palette with #a3c8e8 accent

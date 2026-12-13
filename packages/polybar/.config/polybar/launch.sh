@@ -7,6 +7,10 @@ fi
 
 if command -v feh >/dev/null 2>&1 && [[ -f "$HOME/wallpaper.jpg" ]]; then
   feh --bg-fill "$HOME/wallpaper.jpg"
+  if command -v magick >/dev/null 2>&1 && [[ ! -f "$HOME/.cache/lockscreen.png" || "$HOME/wallpaper.jpg" -nt "$HOME/.cache/lockscreen.png" ]]; then
+    mkdir -p "$HOME/.cache"
+    magick "$HOME/wallpaper.jpg" -resize 1600x900^ -gravity center -extent 1600x900 -blur 0x8 -fill "#111111" -colorize 55% "$HOME/.cache/lockscreen.png" 2>/dev/null || true
+  fi
 fi
 
 # 2. Terminate existing Polybar instances and wait for IPC socket release

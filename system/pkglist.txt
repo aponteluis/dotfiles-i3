@@ -67,6 +67,7 @@ pacman-contrib
 papirus-icon-theme
 pcmanfm
 pdfarranger
+picom
 pipewire
 pipewire-alsa
 pipewire-jack
