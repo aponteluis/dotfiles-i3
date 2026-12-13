@@ -16,7 +16,7 @@ print_status() {
   local count
   count=$(checkupdates 2>/dev/null | wc -l)
   if [[ "$count" =~ ^[0-9]+$ ]] && (( count > 0 )); then
-    echo " %{F#d0a85c}󰏔%{F-} ${count} "
+    echo "%{F#d0a85c}󰏔%{F-} ${count}"
   else
     echo ""
   fi
