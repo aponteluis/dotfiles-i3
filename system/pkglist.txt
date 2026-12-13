@@ -1,11 +1,14 @@
 7zip
 audacity
 base
+base-devel
 bash-completion
 bluetui
 bluez
 bluez-utils
+btop
 clipmenu
+cups
 dmenu
 dunst
 efibootmgr
@@ -23,6 +26,7 @@ git
 github-cli
 gst-plugin-pipewire
 gst-plugins-good
+guitarix
 gvfs
 gvfs-mtp
 htop
@@ -83,6 +87,7 @@ smartmontools
 steam
 stow
 sudo
+surge-xt-vst3
 tealdeer
 thunderbird
 tree
