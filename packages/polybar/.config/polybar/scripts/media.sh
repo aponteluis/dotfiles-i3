@@ -28,7 +28,7 @@ playerctl --follow metadata --format '{{playerName}}|{{status}}|{{artist}}|{{tit
   fi
 
   if [[ "$status" == "Playing" ]]; then
-    echo "%{F#a3c8e8}${icon}%{F-} ${text} "
+    echo "%{F#a3c8e8}${icon}%{F-} ${text}"
   else
     echo "%{F#555555}󰏤 ${text}%{F-}"
   fi
