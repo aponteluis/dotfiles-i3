@@ -15,9 +15,9 @@ done
 
 print_status() {
   if pgrep -x dunst >/dev/null && dunstctl is-paused 2>/dev/null | grep -q "true"; then
-    echo "%{F#555555}󰂛%{F-}"
+    echo " %{F#555555}󰂛%{F-} "
   else
-    echo "󰂚"
+    echo " 󰂚 "
   fi
 }
 

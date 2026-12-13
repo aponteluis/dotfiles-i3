@@ -52,11 +52,11 @@ done
 
 print_status() {
   if ! has_bt_hw || ! systemctl is-active --quiet bluetooth || ! bluetoothctl show 2>/dev/null | grep -q "Powered: yes"; then
-    echo "%{F#555555}󰂲%{F-}"
+    echo " %{F#555555}󰂲%{F-} "
   elif bluetoothctl devices Connected 2>/dev/null | grep -q "^Device"; then
-    echo "%{F#a3c8e8}󰂱%{F-}"
+    echo " %{F#a3c8e8}󰂱%{F-} "
   else
-    echo "%{F#cccccc}󰂯%{F-}"
+    echo " %{F#cccccc}󰂯%{F-} "
   fi
 }
 

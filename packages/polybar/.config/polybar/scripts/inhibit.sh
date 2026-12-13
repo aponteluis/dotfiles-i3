@@ -40,9 +40,9 @@ while true; do
       last_state="on"
     fi
     if [[ -f "$STATE_FILE" ]]; then
-      echo "%{F#d0a85c}󰅶%{F-}"
+      echo " %{F#d0a85c}󰅶%{F-}"
     else
-      echo "%{F#a3c8e8}󰅶%{F-}"
+      echo " %{F#a3c8e8}󰅶%{F-}"
     fi
   else
     if [[ "$last_state" != "off" ]]; then
