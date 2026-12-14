@@ -10,6 +10,10 @@ case "${1:-help}" in
     systemctl --failed --no-pager --plain || true
     find "$HOME" "$HOME/.config" "$HOME/.local/bin" "$HOME/.icons" -maxdepth 2 -xtype l 2>/dev/null || true
     ;;
+  wallpaper)
+    shift
+    if [ $# -gt 0 ]; then wallpaper-set "$@"; else wallpaper-pick; fi
+    ;;
   reload)
     i3 -C && xrdb -merge "$HOME/.Xresources"
     pkill -x dunst 2>/dev/null || true; setsid -f dunst >/dev/null 2>&1
@@ -76,5 +80,5 @@ case "${1:-help}" in
     } > "$OUT"
     echo "Saved: $OUT ($(du -h "$OUT" | cut -f1))"
     ;;
-  *) echo "Usage: sys {status|reload|stow|pkg|clean|dump}" ;;
+  *) echo "Usage: sys {status|reload|wallpaper|stow|pkg|clean|dump}" ;;
 esac

@@ -138,7 +138,9 @@ bindsym $mod+Shift+e exec --no-startup-id ~/.config/polybar/scripts/rofi-power.s
 
 # My own shortcuts
 bindsym $mod+c exec --no-startup-id env CM_LAUNCHER=rofi clipmenu -p "clip"
-bindsym $mod+x exec --no-startup-id i3lock -i ~/.cache/lockscreen.png -c 111111
+bindsym $mod+x exec --no-startup-id lockscreen
+bindsym $mod+Shift+w exec --no-startup-id wallpaper-pick
+bindsym $mod+Control+w exec --no-startup-id wallpaper-pick --grid
 bindsym $mod+n exec --no-startup-id xterm -T "tui-wifi" -e impala
 bindsym $mod+m exec --no-startup-id xterm -T "tui-audio" -e pulsemixer
 bindsym Print exec --no-startup-id scrot ~/Pictures/%Y-%m-%d_%H%M%S.png
@@ -181,7 +183,7 @@ mode "resize" {
 bindsym $mod+r mode "resize"
 
 exec --no-startup-id xset s 300 5
-exec --no-startup-id xss-lock --transfer-sleep-lock -- i3lock -n -i ~/.cache/lockscreen.png -c 111111
+exec --no-startup-id xss-lock --transfer-sleep-lock -- lockscreen -n
 exec_always --no-startup-id dbus-update-activation-environment --systemd DISPLAY XAUTHORITY
 exec_always --no-startup-id sh -c 'pgrep -x dunst >/dev/null || dunst &'
 exec_always --no-startup-id ~/.config/polybar/launch.sh

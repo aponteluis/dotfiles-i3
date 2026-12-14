@@ -4,7 +4,7 @@ chosen=$(printf "󰌾  Lock\n󰤄  Suspend\n󰍃  Logout\n󰜉  Reboot\n⏻  Shu
   rofi -dmenu -i -p "sys" -theme-str 'window {width: 210px;} listview {lines: 5;}')
 
 case "$chosen" in
-  *"Lock"*)     i3lock -i ~/.cache/lockscreen.png -c 111111 ;;
+  *"Lock"*)     lockscreen ;;
   *"Suspend"*)  systemctl suspend ;;
   *"Logout"*)   i3-msg exit ;;
   *"Reboot"*)   systemctl reboot ;;

@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+IMG="${1:-}"
+if [[ -z "$IMG" || ! -f "$IMG" ]]; then
+  echo "Usage: wallpaper-set <image-path>" >&2
+  exit 1
+fi
+
+IMG="$(realpath "$IMG")"
+CACHE_LOCK="$HOME/.cache/lockscreen.png"
+TMP_LOCK="$HOME/.cache/lockscreen.tmp.png"
+
+if command -v feh >/dev/null 2>&1; then
+  feh --bg-fill "$IMG"
+fi
+
+if command -v magick >/dev/null 2>&1; then
+  mkdir -p "$HOME/.cache"
+  magick "$IMG" -resize 1600x900^ -gravity center -extent 1600x900 \
+    -blur 0x10 -fill "#111111" -colorize 55% "$TMP_LOCK"
+  mv -f "$TMP_LOCK" "$CACHE_LOCK"
+fi
+
+if command -v dunstify >/dev/null 2>&1; then
+  dunstify -a "Wallpaper" -t 1500 -h string:x-dunst-stack-tag:wallpaper \
+    "󰸉  Wallpaper updated" "$(basename "$IMG")"
+fi

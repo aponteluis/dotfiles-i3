@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+mkdir -p "$HOME/Pictures"
+
+mapfile -d '' FILES < <(
+  {
+    find "$HOME/Pictures" "$HOME/Downloads" -maxdepth 2 -type f \
+      \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) -print0 2>/dev/null
+    find "$HOME" -maxdepth 1 -type f \
+      \( -iname '*wall*.jpg' -o -iname '*wall*.jpeg' -o -iname '*wall*.png' -o -iname '*wall*.webp' \) -print0 2>/dev/null
+  } | sort -zu
+)
+
+if [[ ${#FILES[@]} -eq 0 ]]; then
+  command -v dunstify >/dev/null 2>&1 && dunstify -u normal "Wallpaper" "No images found in ~/Pictures or ~/Downloads"
+  exit 1
+fi
+
+if [[ "${1:-}" == "--grid" ]] && command -v nsxiv >/dev/null 2>&1; then
+  CHOSEN="$(printf '%s\0' "${FILES[@]}" | xargs -0 nsxiv -t -o | tail -n 1)"
+  [[ -n "$CHOSEN" ]] && exec wallpaper-set "$CHOSEN"
+  exit 0
+fi
+
+declare -A MAP
+MENU=""
+for f in "${FILES[@]}"; do
+  label="$(basename "$f")  ($(basename "$(dirname "$f")"))"
+  MAP["$label"]="$f"
+  MENU+="${label}\0icon\x1f${f}\n"
+done
+
+SELECTED="$(printf '%b' "$MENU" | rofi -dmenu -i -show-icons -p "wall" \
+  -theme-str 'window {width: 520px;} listview {lines: 8;} element-icon {size: 36px;}')"
+
+[[ -z "$SELECTED" ]] && exit 0
+CHOSEN="${MAP[$SELECTED]:-}"
+[[ -n "$CHOSEN" ]] && exec wallpaper-set "$CHOSEN"
