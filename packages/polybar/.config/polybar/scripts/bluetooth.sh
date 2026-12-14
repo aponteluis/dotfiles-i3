@@ -61,8 +61,13 @@ print_status() {
 }
 
 trap ':' USR1
+sleep_pid=""
+trap '[[ -n "$sleep_pid" ]] && kill "$sleep_pid" 2>/dev/null; exit 0' TERM INT
+
 while true; do
   print_status
   sleep 5 &
-  wait $!
+  sleep_pid=$!
+  wait "$sleep_pid" 2>/dev/null || true
+  kill "$sleep_pid" 2>/dev/null || true
 done

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+for pid in $(pgrep -f "polybar/scripts/media.sh"); do [[ "$pid" != "$$" ]] && kill "$pid" 2>/dev/null; done
 
 exec 9>/tmp/polybar-media.lock
 flock -n 9 || exit 0

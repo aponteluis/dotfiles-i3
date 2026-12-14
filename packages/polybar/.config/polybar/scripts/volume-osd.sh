@@ -6,7 +6,7 @@ case "${1:-}" in
   mute)     wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle ;;
   mic|mic-mute)
     wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
-    polybar-msg action "#mic.exec" >/dev/null 2>&1 || true
+    pkill -USR1 -f "polybar/scripts/mic.sh --watch" 2>/dev/null || true
     if wpctl get-volume @DEFAULT_AUDIO_SOURCE@ 2>/dev/null | grep -q "\[MUTED\]"; then
       dunstify -a "OSD" -u normal -t 1100 -h string:x-dunst-stack-tag:mic "󰍭  Mic muted"
     else

@@ -12,7 +12,7 @@ case "${1:-help}" in
     ;;
   reload)
     i3 -C && xrdb -merge "$HOME/.Xresources"
-    killall dunst 2>/dev/null || true; dunst &
+    pkill -x dunst 2>/dev/null || true; setsid -f dunst >/dev/null 2>&1
     i3-msg restart >/dev/null
     ;;
   stow)

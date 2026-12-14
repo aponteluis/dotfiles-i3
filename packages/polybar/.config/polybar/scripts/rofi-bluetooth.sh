@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-[[ -d /sys/class/bluetooth/hci0 ]] || exit 1
+compgen -G "/sys/class/bluetooth/hci*" >/dev/null 2>&1 || exit 1
 
 if bluetoothctl show 2>/dev/null | grep -q "Powered: yes"; then
   devices=$(bluetoothctl devices | sed 's/^Device //')

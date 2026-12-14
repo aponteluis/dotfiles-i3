@@ -11,7 +11,9 @@ for_window [title="^tui-"] floating enable, resize set 680 420, move position ce
 for_window [class="Nsxiv"] floating enable, resize set 900 600, move position center
 for_window [class="Xarchiver"] floating enable, move position center
 
-exec --no-startup-id clipmenud
+# exec --no-startup-id clipmenud
+
+exec_always --no-startup-id sh -c 'pgrep -f "/usr/bin/clipmenud" >/dev/null || exec clipmenud'
 
 bindsym XF86AudioRaiseVolume exec --no-startup-id ~/.config/polybar/scripts/volume-osd.sh up
 bindsym XF86AudioLowerVolume exec --no-startup-id ~/.config/polybar/scripts/volume-osd.sh down
@@ -196,4 +198,4 @@ assign [class="(?i)thunderbird|obsidian"] $ws8
 assign [class="(?i)steam|sober"] $ws9
 
 exec --no-startup-id unclutter -idle 2 -root
-exec_always --no-startup-id sh -c "pkill -x picom; sleep 0.1; picom -b"
+exec_always --no-startup-id sh -c 'pkill -x picom 2>/dev/null; while pgrep -x picom >/dev/null; do sleep 0.05; done; picom -b'
