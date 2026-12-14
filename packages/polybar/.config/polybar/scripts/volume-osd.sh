@@ -4,7 +4,7 @@ case "${1:-}" in
   up)       wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+ ;;
   down)     wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%- ;;
   mute)     wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle ;;
-  mic-mute)
+  mic|mic-mute)
     wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
     polybar-msg action "#mic.exec" >/dev/null 2>&1 || true
     if wpctl get-volume @DEFAULT_AUDIO_SOURCE@ 2>/dev/null | grep -q "\[MUTED\]"; then
