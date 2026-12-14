@@ -7,9 +7,11 @@ bluetui
 bluez
 bluez-utils
 btop
+cava
 clipmenu
 cups
 dmenu
+dosfstools
 dunst
 efibootmgr
 fakeroot
