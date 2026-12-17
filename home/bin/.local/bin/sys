@@ -49,6 +49,9 @@ case "${1:-help}" in
       /etc/systemd/zram-generator.conf \
       /etc/X11/xorg.conf.d/00-keyboard.conf \
       /etc/X11/xorg.conf.d/30-mouse.conf \
+      /etc/systemd/journald.conf.d/00-size.conf \
+      /etc/default/earlyoom \
+      /etc/conf.d/pacman-contrib \
       /etc/sudoers.d/power; do
       if [[ -r "$f" ]]; then
         mkdir -p "$(dirname "$SYS_DIR$f")"

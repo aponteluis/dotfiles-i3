@@ -13,6 +13,7 @@ cups
 dmenu
 dosfstools
 dunst
+earlyoom
 efibootmgr
 fakeroot
 fastfetch

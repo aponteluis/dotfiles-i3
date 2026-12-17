@@ -1,0 +1,1 @@
+EARLYOOM_ARGS="-r 3600 -m 5,2 -s 15,5 --prefer '^(Isolated Web Co|Web Content)$' --avoid '^(init|systemd|Xorg|i3|polybar|picom|dunst|pipewire|wireplumber|sshd)$'"

@@ -1,3 +1,4 @@
+earlyoom.service
 fstrim.timer
 getty@.service
 iwd.service

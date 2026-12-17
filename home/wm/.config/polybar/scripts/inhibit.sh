@@ -1,59 +1,48 @@
 #!/usr/bin/env bash
+set -uo pipefail
 
-STATE_FILE="/tmp/inhibit-mode"
 SELF_MATCH="polybar/scripts/inhibit.sh --watch"
-
-notify_watcher() {
-  pkill -USR1 -f "$SELF_MATCH" 2>/dev/null || true
-}
+STATE_FILE="/tmp/inhibit-${UID}.state"
+PREV_FILE="/tmp/inhibit-${UID}.prev"
 
 if [[ "${1:-}" == "--toggle" ]]; then
   if [[ -f "$STATE_FILE" ]]; then
-    rm -f "$STATE_FILE"
+    read -r prev_t prev_c < "$PREV_FILE" 2>/dev/null || { prev_t=600; prev_c=600; }
+    xset s "${prev_t:-600}" "${prev_c:-600}" +dpms 2>/dev/null || true
+    rm -f "$STATE_FILE" "$PREV_FILE"
   else
-    touch "$STATE_FILE"
+    xset q 2>/dev/null | awk '
+      /^Screen Saver:/ { in_ss=1; next }
+      in_ss && $1 == "timeout:" { print $2, $4; exit }
+    ' > "$PREV_FILE"
+    xset s off -dpms 2>/dev/null || true
+    : > "$STATE_FILE"
   fi
-  notify_watcher
+  pkill -USR1 -f "$SELF_MATCH" 2>/dev/null || true
   exit 0
 fi
 
-for pid in $(pgrep -f "$SELF_MATCH"); do
+for pid in $(pgrep -f "$SELF_MATCH" 2>/dev/null || true); do
   [[ "$pid" != "$$" ]] && kill "$pid" 2>/dev/null || true
 done
 
-is_busy() {
-  [[ -f "$STATE_FILE" ]] && return 0
-  i3-msg -t get_tree 2>/dev/null | grep -q '"fullscreen_mode":[12]' && return 0
-  playerctl status 2>/dev/null | grep -q "^Playing$" && return 0
-  return 1
+print_status() {
+  if [[ -f "$STATE_FILE" ]]; then
+    echo " %{F#f2cc78}󰅶%{F-}"
+  else
+    echo " %{F#dce0e6}󰾪%{F-}"
+  fi
 }
 
-last_state=""
-sleep_pid=""
-trap '[[ -n "$sleep_pid" ]] && kill "$sleep_pid" 2>/dev/null; exit 0' TERM INT
+SLEEP_PID=""
+trap '[[ -n "$SLEEP_PID" ]] && kill "$SLEEP_PID" 2>/dev/null || true; exit 0' TERM INT EXIT
 trap ':' USR1
 
 while true; do
-  if is_busy; then
-    if [[ "$last_state" != "on" ]]; then
-      xset s off -dpms >/dev/null 2>&1 || true
-      last_state="on"
-    fi
-    if [[ -f "$STATE_FILE" ]]; then
-      echo " %{F#f2cc78}󰅶%{F-}"
-    else
-      echo " %{F#ffffff}󰅶%{F-}"
-    fi
-  else
-    if [[ "$last_state" != "off" ]]; then
-      xset s 300 5 +dpms >/dev/null 2>&1 || true
-      last_state="off"
-    fi
-    echo ""
-  fi
-
-  sleep 15 &
-  sleep_pid=$!
-  wait "$sleep_pid" 2>/dev/null || true
-  kill "$sleep_pid" 2>/dev/null || true
+  print_status
+  sleep infinity &
+  SLEEP_PID=$!
+  wait "$SLEEP_PID" 2>/dev/null || true
+  kill "$SLEEP_PID" 2>/dev/null || true
+  SLEEP_PID=""
 done

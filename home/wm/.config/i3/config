@@ -184,7 +184,7 @@ bindsym $mod+r mode "resize"
 
 exec --no-startup-id xset s 300 5
 exec --no-startup-id xss-lock --transfer-sleep-lock -- lockscreen -n
-exec_always --no-startup-id dbus-update-activation-environment --systemd DISPLAY XAUTHORITY
+exec --no-startup-id dbus-update-activation-environment --systemd DISPLAY XAUTHORITY
 exec_always --no-startup-id sh -c 'pgrep -x dunst >/dev/null || dunst &'
 exec_always --no-startup-id ~/.config/polybar/launch.sh
 
@@ -203,3 +203,6 @@ exec --no-startup-id unclutter -idle 2 -root
 exec_always --no-startup-id sh -c 'pkill -x picom 2>/dev/null; while pgrep -x picom >/dev/null; do sleep 0.05; done; picom -b'
 exec_always --no-startup-id xset r rate 250 40
 for_window [title="Picture-in-Picture"] floating enable, sticky enable
+
+# Cycle audio output sinks (HDMI / analog / Bluetooth)
+bindsym $mod+Shift+a exec --no-startup-id ~/.local/bin/audio-cycle
