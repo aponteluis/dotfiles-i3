@@ -38,7 +38,10 @@ if (( ! HOME_ONLY )) && [[ -d "$DOT_DIR/system/etc" ]]; then
     rel="${src#"$DOT_DIR/system/"}"
     dst="/$rel"
     mode=644
-    [[ "$rel" == etc/sudoers.d/* ]] && mode=440
+    if [[ "$rel" == etc/sudoers.d/* ]]; then
+      mode=440
+      sudo visudo -cf "$src" >/dev/null
+    fi
     run sudo install -D -m "$mode" -o root -g root "$src" "$dst"
   done < <(find "$DOT_DIR/system/etc" -type f | sort)
   (( ! DRY_RUN )) && sudo sysctl --system >/dev/null

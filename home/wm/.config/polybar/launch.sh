@@ -35,7 +35,7 @@ fi
 # 3. Terminate existing bar and watchers cleanly
 polybar-msg cmd quit >/dev/null 2>&1 || true
 pkill -x polybar 2>/dev/null || true
-pkill -f "polybar/scripts/.*\.(sh|py)" 2>/dev/null || true
+pkill -f "polybar/scripts/.*(--watch|media\.sh|i3-workspaces\.py)" 2>/dev/null || true
 for _ in $(seq 1 40); do
   pgrep -u "$UID" -x polybar >/dev/null || break
   sleep 0.05

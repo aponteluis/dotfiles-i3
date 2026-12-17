@@ -1,28 +1,27 @@
 #!/usr/bin/env bash
 
-compgen -G "/sys/class/bluetooth/hci*" >/dev/null 2>&1 || exit 1
-
-if bluetoothctl show 2>/dev/null | grep -q "Powered: yes"; then
-  devices=$(bluetoothctl devices | sed 's/^Device //')
+if systemctl is-active --quiet bluetooth && bluetoothctl show 2>/dev/null | grep -q "Powered: yes"; then
+  devices=$(bluetoothctl devices 2>/dev/null | sed 's/^Device //')
   menu="󰂲 Disable Bluetooth\n$devices"
 else
   menu="󰂯 Enable Bluetooth"
 fi
 
 chosen=$(echo -e "$menu" | rofi -dmenu -i -p "bt")
-[[ -z "$chosen" ]] && exit 0
+if [[ -z "$chosen" ]]; then
+  exit 0
+fi
 
 case "$chosen" in
-  *"Enable Bluetooth"*)
-    ~/.config/polybar/scripts/bluetooth.sh --toggle
-    ;;
-  *"Disable Bluetooth"*)
+  *"Enable Bluetooth"*|*"Disable Bluetooth"*)
     ~/.config/polybar/scripts/bluetooth.sh --toggle
     ;;
   *)
     mac=$(awk '{print $1}' <<< "$chosen")
-    [[ -z "$mac" ]] && exit 0
-    if bluetoothctl info "$mac" | grep -q "Connected: yes"; then
+    if [[ -z "$mac" ]]; then
+      exit 0
+    fi
+    if bluetoothctl info "$mac" 2>/dev/null | grep -q "Connected: yes"; then
       bluetoothctl disconnect "$mac" >/dev/null 2>&1
     else
       bluetoothctl connect "$mac" >/dev/null 2>&1
