@@ -1,0 +1,45 @@
+[mgr]
+cwd             = { fg = "#b8bec6" }
+hovered         = { fg = "#ffffff", bg = "#222222", bold = true }
+preview_hovered = { underline = true }
+find_keyword    = { fg = "#d0a85c", bold = true, italic = true, underline = true }
+find_position   = { fg = "#b48ead", bg = "reset", bold = true, italic = true }
+marker_copied   = { fg = "#8fbc8f", bg = "#8fbc8f" }
+marker_cut      = { fg = "#cc6666", bg = "#cc6666" }
+marker_marked   = { fg = "#88c0d0", bg = "#88c0d0" }
+marker_selected = { fg = "#b8bec6", bg = "#b8bec6" }
+border_symbol   = "│"
+border_style    = { fg = "#262626" }
+
+[mode]
+normal_main = { fg = "#111111", bg = "#b8bec6", bold = true }
+normal_alt  = { fg = "#b8bec6", bg = "#222222" }
+select_main = { fg = "#111111", bg = "#8fbc8f", bold = true }
+select_alt  = { fg = "#8fbc8f", bg = "#222222" }
+unset_main  = { fg = "#111111", bg = "#d0a85c", bold = true }
+unset_alt   = { fg = "#d0a85c", bg = "#222222" }
+
+[status]
+sep_left   = { open = "", close = "" }
+sep_right  = { open = "", close = "" }
+perm_type  = { fg = "#b8bec6" }
+perm_read  = { fg = "#d0a85c" }
+perm_write = { fg = "#cc6666" }
+perm_exec  = { fg = "#8fbc8f" }
+perm_sep   = { fg = "#555555" }
+
+[input]
+border   = { fg = "#b8bec6" }
+title    = { fg = "#b8bec6" }
+value    = { fg = "#cccccc" }
+selected = { fg = "#ffffff", bg = "#222222" }
+
+[filetype]
+rules = [
+  { mime = "image/*", fg = "#88c0d0" },
+  { mime = "{audio,video}/*", fg = "#b48ead" },
+  { mime = "application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*}", fg = "#d0a85c" },
+  { mime = "application/{pdf,doc,rtf}", fg = "#8fbc8f" },
+  { url = "*/", fg = "#b8bec6", bold = true },
+  { url = "*", fg = "#cccccc" }
+]

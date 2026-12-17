@@ -1,0 +1,37 @@
+XTerm*termName: xterm-256color
+XTerm*locale: true
+XTerm*utf8: 1
+XTerm*faceName: JetBrainsMono Nerd Font
+XTerm*faceNameDoublesize: Noto Sans CJK JP
+XTerm*faceSize: 8
+XTerm*scrollBar: false
+XTerm*saveLines: 2000
+XTerm*internalBorder: 12
+XTerm*scaleHeight: 1.10
+XTerm*selectToClipboard: true
+
+! Archbook high-contrast #111111 / #b8bec6 palette
+XTerm*background: #111111
+XTerm*foreground: #ffffff
+XTerm*cursorColor: #b8bec6
+
+XTerm*color0:  #1c1c1c
+XTerm*color8:  #c2c8d0
+XTerm*color1:  #ff8a8a
+XTerm*color9:  #ffa3a3
+XTerm*color2:  #a8e0a8
+XTerm*color10: #c0f0c0
+XTerm*color3:  #f2cc78
+XTerm*color11: #ffdc94
+XTerm*color4:  #d2d8e0
+XTerm*color12: #e4e9f0
+XTerm*color5:  #cfc6e6
+XTerm*color13: #dfd8f2
+XTerm*color6:  #b8d8e6
+XTerm*color14: #cde8f5
+XTerm*color7:  #ebebeb
+XTerm*color15: #ffffff
+
+! Unified compact X11 cursor
+Xcursor.theme: minimal-16
+Xcursor.size: 16

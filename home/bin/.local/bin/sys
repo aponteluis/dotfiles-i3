@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+DOT_DIR="$HOME/.dotfiles"
+HOME_DIR="$DOT_DIR/home"
+SYS_DIR="$DOT_DIR/system"
+INV_DIR="$SYS_DIR/inventory"
+
+case "${1:-help}" in
+  status)
+    echo "=== Daemons ==="
+    for p in i3 polybar picom dunst xss-lock unclutter; do
+      printf "%-12s %s\n" "$p:" "$(pgrep -xc "$p" 2>/dev/null || true)"
+    done
+    printf "%-12s %s\n" "clipmenud:" "$(pgrep -fc '[/]usr/bin/clipmenud' 2>/dev/null || true)"
+    echo -e "\n=== Memory & ZRAM ==="
+    free -h | awk 'NR<=3'
+    zramctl 2>/dev/null || true
+    echo -e "\n=== Failed Units ==="
+    systemctl --failed --no-pager --plain || true
+    echo -e "\n=== Broken Symlinks ==="
+    find "$HOME" "$HOME/.config" "$HOME/.local/bin" "$HOME/.icons" -maxdepth 2 -xtype l \
+      -not -name '.steampath' -not -name 'geany_socket_*' 2>/dev/null || true
+    ;;
+  wallpaper)
+    shift
+    if (( $# > 0 )); then wallpaper-set "$@"; else wallpaper-pick; fi
+    ;;
+  reload)
+    i3 -C && xrdb -merge "$HOME/.Xresources"
+    pkill -x dunst 2>/dev/null || true
+    for _ in $(seq 1 20); do pgrep -x dunst >/dev/null || break; sleep 0.05; done
+    setsid -f dunst >/dev/null 2>&1 </dev/null
+    i3-msg restart >/dev/null
+    ;;
+  stow)
+    mkdir -p "$HOME/.config" "$HOME/.local/bin" "$HOME/.icons"
+    pkgs=()
+    for d in "$HOME_DIR"/*; do [[ -d "$d" ]] && pkgs+=("$(basename "$d")"); done
+    stow -R -v -d "$HOME_DIR" -t "$HOME" "${pkgs[@]}"
+    ;;
+  sync|pkg)
+    mkdir -p "$INV_DIR"
+    pacman -Qnqe | sort > "$INV_DIR/pkglist.txt"
+    pacman -Qmq | sort > "$INV_DIR/aurlist.txt"
+    systemctl list-unit-files --state=enabled --no-legend | sed "s/[[:space:]].*//" | sort > "$INV_DIR/services-enabled.txt"
+    for f in \
+      /etc/sysctl.d/99-ssd-zram-perf.conf \
+      /etc/systemd/zram-generator.conf \
+      /etc/X11/xorg.conf.d/00-keyboard.conf \
+      /etc/X11/xorg.conf.d/30-mouse.conf \
+      /etc/sudoers.d/power; do
+      if [[ -r "$f" ]]; then
+        mkdir -p "$(dirname "$SYS_DIR$f")"
+        cp -p "$f" "$SYS_DIR$f"
+      elif sudo -n test -f "$f" 2>/dev/null; then
+        mkdir -p "$(dirname "$SYS_DIR$f")"
+        sudo cat "$f" > "$SYS_DIR$f"
+      fi
+    done
+    echo "Synced inventories and /etc configs into $SYS_DIR"
+    git -C "$DOT_DIR" status -s
+    ;;
+  clean)
+    mapfile -t orphans < <(pacman -Qtdq 2>/dev/null || true)
+    (( ${#orphans[@]} > 0 )) && sudo pacman -Rns "${orphans[@]}"
+    command -v paccache >/dev/null 2>&1 && sudo paccache -rk2
+    rm -f "$HOME"/COPY* "$HOME"/system-all-in-one*.txt "$HOME"/main-pc-code-audit.txt
+    ;;
+  dump)
+    OUT="$HOME/system-all-in-one.txt"
+    {
+      echo "=== SYSTEM & CONFIG DUMP ($(date -Is) \vert{} HOST:$(cat /etc/hostname 2>/dev/null || echo unknown)) ==="
+      uname -r; lscpu | grep -E "Model name|CPU\(s\):"
+      lspci -k | grep -A 3 -E "VGA|3D|Network|Audio"
+      free -h; zramctl 2>/dev/null || true
+      df -hT -x tmpfs -x devtmpfs -x efivarfs
+      echo -e "\n=== SERVICES ==="
+      systemctl list-units --type=service --state=running --no-pager --plain
+      echo -e "\n=== POLYBAR LOG ==="
+      [[ -r /tmp/polybar.log ]] && tail -n 50 /tmp/polybar.log || echo "(missing)"
+      echo -e "\n=== PACKAGES ==="
+      pacman -Qnqe | sort
+      echo "--- AUR ---"; pacman -Qmq | sort
+    } > "$OUT"
+    echo "Saved: $OUT ($(du -h "$OUT" | cut -f1))"
+    ;;
+  *)
+    echo "Usage: sys {status|reload|wallpaper|stow|sync|clean|dump}"
+    ;;
+esac
